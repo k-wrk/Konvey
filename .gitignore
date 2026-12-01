@@ -1,0 +1,8 @@
+.gradle/
+build/
+.idea/
+*.iml
+.DS_Store
+
+# Perfis de deploy (podem conter segredos)
+/*.json

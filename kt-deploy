@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+NATIVE_BIN="$SCRIPT_DIR/build/native/nativeCompile/kt-deploy"
+DIST_BIN="$SCRIPT_DIR/build/install/kt-deploy/bin/kt-deploy"
+
+if [[ "${KT_DEPLOY_REBUILD:-0}" != "1" && -x "$NATIVE_BIN" ]]; then
+  if [[ ! -x "$DIST_BIN" || "$NATIVE_BIN" -nt "$DIST_BIN" ]]; then
+    exec "$NATIVE_BIN" "$@"
+  fi
+fi
+
+if [[ ! -x "$DIST_BIN" || "${KT_DEPLOY_REBUILD:-0}" == "1" ]]; then
+  echo "Building kt-deploy..." >&2
+  "$SCRIPT_DIR/gradlew" -p "$SCRIPT_DIR" installDist -q
+fi
+
+exec "$DIST_BIN" "$@"
