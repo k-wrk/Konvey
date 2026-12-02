@@ -73,6 +73,8 @@ kt-deploy -c ./keshier-prod.json --ci
 kt-deploy status -c ./keshier-prod.json
 kt-deploy logs -c ./keshier-prod.json --tail 100 -f
 kt-deploy rollback -c ./keshier-prod.json
+kt-deploy prune -c ./keshier-prod.json          # limpa imagens órfãs
+kt-deploy prune -c ./keshier-prod.json --all    # limpa também o cache de build Docker
 
 # Automação de infraestrutura (Nginx proxy + API DigitalOcean)
 kt-deploy sync-nginx -c ./keshier-prod.json

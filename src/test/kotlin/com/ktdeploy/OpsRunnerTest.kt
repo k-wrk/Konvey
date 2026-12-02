@@ -100,4 +100,21 @@ class OpsRunnerTest {
         assertTrue(detail.contains("rollback automático para :previous concluído"))
         assertTrue(runner.commands.any { it.contains("up -d --no-build") })
     }
+
+    @Test
+    fun `prune cleans dangling images and optionally build cache`() = runTest {
+        val runnerDefault = FakeRunner()
+        val okDefault = OpsRunner(SshExecutor(runnerDefault)).prune(sampleConfig(), includeBuildCache = false) {}
+
+        assertTrue(okDefault)
+        assertTrue(runnerDefault.commands.any { it == "docker image prune -f" })
+        assertFalse(runnerDefault.commands.any { it == "docker builder prune -f" })
+
+        val runnerAll = FakeRunner()
+        val okAll = OpsRunner(SshExecutor(runnerAll)).prune(sampleConfig(), includeBuildCache = true) {}
+
+        assertTrue(okAll)
+        assertTrue(runnerAll.commands.any { it == "docker image prune -f" })
+        assertTrue(runnerAll.commands.any { it == "docker builder prune -f" })
+    }
 }

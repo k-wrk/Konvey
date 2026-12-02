@@ -22,9 +22,10 @@ fun main(args: Array<String>) {
     var doTokenArg: String? = null
     var logTail = 100
     var logFollow = false
+    var pruneAll = false
 
     var i = 0
-    if (args.isNotEmpty() && args[0] in setOf("status", "logs", "rollback", "sync-nginx", "do-sync")) {
+    if (args.isNotEmpty() && args[0] in setOf("status", "logs", "rollback", "prune", "sync-nginx", "do-sync")) {
         subcommand = args[0]
         i = 1
     }
@@ -34,6 +35,7 @@ fun main(args: Array<String>) {
             "--dry-run" -> dryRun = true
             "--ci", "--yes", "-y" -> ciMode = true
             "--follow", "-f" -> logFollow = true
+            "--all", "-a" -> pruneAll = true
             "--tail" -> {
                 logTail = args.getOrNull(i + 1)?.toIntOrNull()
                     ?: error("Informe um número inteiro após --tail")
@@ -112,6 +114,7 @@ fun main(args: Array<String>) {
                 "status" -> OpsRunner(ssh).status(initialConfig)
                 "logs" -> OpsRunner(ssh).logs(initialConfig, tail = logTail, follow = logFollow)
                 "rollback" -> OpsRunner(ssh).rollback(initialConfig)
+                "prune" -> OpsRunner(ssh).prune(initialConfig, includeBuildCache = pruneAll)
                 "sync-nginx" -> NginxProxyManager(ssh).sync(initialConfig)
                 "do-sync" -> {
                     val token = doTokenArg ?: System.getenv("DIGITALOCEAN_TOKEN").orEmpty()
@@ -152,6 +155,7 @@ private fun printUsage() {
           status                  Mostra status do contêiner, CPU/RAM e healthcheck local/público
           logs [--tail N] [-f]    Exibe logs do contêiner remoto via SSH
           rollback                Restaura a imagem anterior (<app>:previous) e valida healthcheck
+          prune [--all]           Limpa imagens órfãs no Droplet (--all limpa também cache de build)
           sync-nginx              Envia conf do Nginx para o proxy, testa (nginx -t) e recarrega com backup
           do-sync                 Valida Private IP, cria VPC Peering e Trusted Sources via API DigitalOcean
 

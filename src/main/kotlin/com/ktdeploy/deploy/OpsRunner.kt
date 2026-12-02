@@ -108,4 +108,39 @@ class OpsRunner(
         out("✗ Rollback iniciado, mas healthcheck não respondeu UP em $localUrl.")
         return false
     }
+
+    suspend fun prune(
+        config: DeployConfig,
+        includeBuildCache: Boolean = false,
+        out: (String) -> Unit = ::println,
+    ): Boolean {
+        out("=== Limpeza Docker no Droplet (${config.sshUser}@${config.sshHost}) ===")
+        out("--- Uso de disco antes ---")
+        val beforeRes = ssh.exec(config, "docker system df") { line, _ -> out(line) }
+        if (!beforeRes.isSuccess) {
+            out("Erro SSH/Docker: ${beforeRes.combinedOutput()}")
+            return false
+        }
+
+        out("--- Removendo imagens órfãs (mantendo :latest e :previous) ---")
+        val imgRes = ssh.exec(config, "docker image prune -f") { line, _ -> out(line) }
+        if (!imgRes.isSuccess) {
+            out("Erro ao executar docker image prune -f.")
+            return false
+        }
+
+        if (includeBuildCache) {
+            out("--- Removendo cache de build (docker builder prune -f) ---")
+            val buildRes = ssh.exec(config, "docker builder prune -f") { line, _ -> out(line) }
+            if (!buildRes.isSuccess) {
+                out("Erro ao executar docker builder prune -f.")
+                return false
+            }
+        }
+
+        out("--- Uso de disco depois ---")
+        ssh.exec(config, "docker system df") { line, _ -> out(line) }
+        out("✓ Limpeza concluída!")
+        return true
+    }
 }
