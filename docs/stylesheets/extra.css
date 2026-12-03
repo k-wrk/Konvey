@@ -190,7 +190,18 @@
   margin-bottom: 1.2rem !important;
 }
 
-/* Polished grid cards */
+/* Polished grid cards — balanced 2x2 grid on landing page */
+.md-typeset .konvey-landing .grid.cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1rem;
+}
+
+@media (max-width: 40rem) {
+  .md-typeset .konvey-landing .grid.cards {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 [data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
   background-color: #111622;
   border: 1px solid #1f293d;
