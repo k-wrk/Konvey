@@ -1,6 +1,6 @@
 [project]
 name = "konvey"
-version = "0.1.0"
+version = "1.0.0"
 description = "Fast, stack-agnostic native TUI/CLI for deploying Docker applications over SSH"
 license = "Apache-2.0"
 homepage = "https://github.com/k-wrk/Konvey"
