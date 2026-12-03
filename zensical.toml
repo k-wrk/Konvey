@@ -41,7 +41,6 @@ nav = [
 [project.theme]
 variant = "modern"
 language = "en"
-favicon = "assets/konvey-mascot.png"
 features = [
   "announce.dismiss",
   "content.action.edit",
