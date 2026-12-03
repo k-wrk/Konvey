@@ -13,6 +13,15 @@ Fast, stack-agnostic native **TUI/CLI** for deploying Docker applications over S
 
 ## Quick Install
 
+### Via Homebrew (Recommended)
+
+```bash
+brew tap k-wrk/tap
+brew install konvey
+```
+
+### From Source
+
 ```bash
 git clone https://github.com/k-wrk/konvey.git
 cd konvey

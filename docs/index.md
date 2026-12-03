@@ -18,7 +18,7 @@ Konvey is a fast, native TUI &amp; CLI that ships <strong>Laravel</strong>, <str
 
 <div class="konvey-install-box" markdown>
 ```bash
-git clone https://github.com/k-wrk/konvey.git && cd konvey && just install
+brew tap k-wrk/tap && brew install konvey
 ```
 </div>
 

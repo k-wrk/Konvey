@@ -12,7 +12,28 @@ Konvey compiles into a **single standalone native binary** using **GraalVM Nativ
 
 ---
 
-## Install Native Binary (Recommended)
+## Install via Homebrew (Recommended)
+
+```bash
+brew tap k-wrk/tap
+brew install konvey
+```
+
+To upgrade later:
+
+```bash
+brew update && brew upgrade konvey
+```
+
+Verify the installation:
+
+```bash
+konvey --help
+```
+
+---
+
+## Install from Source (Native Binary)
 
 ```bash
 git clone https://github.com/k-wrk/konvey.git
@@ -26,12 +47,6 @@ Ensure `~/.local/bin` is on your `PATH` (in `~/.zshrc` or `~/.bashrc`):
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
-```
-
-Verify the installation:
-
-```bash
-konvey --help
 ```
 
 ---
