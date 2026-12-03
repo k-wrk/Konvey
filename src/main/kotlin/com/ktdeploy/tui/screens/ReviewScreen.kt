@@ -31,12 +31,12 @@ class ReviewScreen {
 
     fun handleKey(key: KeyEvent): Boolean {
         return when {
-            key.code() == KeyCode.LEFT -> {
+            key.code() == KeyCode.LEFT || key.isChar('h') -> {
                 selectedTab = (selectedTab - 1).coerceAtLeast(0)
                 scrollOffset = 0
                 true
             }
-            key.code() == KeyCode.RIGHT || key.code() == KeyCode.TAB -> {
+            key.code() == KeyCode.RIGHT || key.code() == KeyCode.TAB || key.isChar('l') -> {
                 selectedTab = (selectedTab + 1) % tabs.size
                 scrollOffset = 0
                 true
@@ -56,12 +56,28 @@ class ReviewScreen {
                 scrollOffset = 0
                 true
             }
-            key.code() == KeyCode.UP -> {
+            key.code() == KeyCode.UP || key.isChar('k') -> {
                 scrollOffset = (scrollOffset - 1).coerceAtLeast(0)
                 true
             }
-            key.code() == KeyCode.DOWN -> {
+            key.code() == KeyCode.DOWN || key.isChar('j') -> {
                 scrollOffset += 1
+                true
+            }
+            key.code() == KeyCode.PAGE_UP || key.isChar('u') -> {
+                scrollOffset = (scrollOffset - 10).coerceAtLeast(0)
+                true
+            }
+            key.code() == KeyCode.PAGE_DOWN || key.isChar('d') -> {
+                scrollOffset += 10
+                true
+            }
+            key.code() == KeyCode.HOME || key.isChar('g') -> {
+                scrollOffset = 0
+                true
+            }
+            key.code() == KeyCode.END || key.isChar('G') -> {
+                scrollOffset = Int.MAX_VALUE / 2
                 true
             }
             else -> false

@@ -6,6 +6,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 
 data class CommandResult(
     val exitCode: Int,
@@ -21,11 +22,29 @@ interface CommandRunner {
         command: List<String>,
         onLine: (line: String, isError: Boolean) -> Unit = { _, _ -> },
     ): CommandResult
+
+    suspend fun runWithStdin(
+        command: List<String>,
+        stdinContent: String,
+        onLine: (line: String, isError: Boolean) -> Unit = { _, _ -> },
+    ): CommandResult = run(command, onLine)
 }
 
 class ProcessCommandRunner : CommandRunner {
     override suspend fun run(
         command: List<String>,
+        onLine: (line: String, isError: Boolean) -> Unit,
+    ): CommandResult = execute(command, stdinContent = null, onLine = onLine)
+
+    override suspend fun runWithStdin(
+        command: List<String>,
+        stdinContent: String,
+        onLine: (line: String, isError: Boolean) -> Unit,
+    ): CommandResult = execute(command, stdinContent = stdinContent, onLine = onLine)
+
+    private suspend fun execute(
+        command: List<String>,
+        stdinContent: String?,
         onLine: (line: String, isError: Boolean) -> Unit,
     ): CommandResult = withContext(Dispatchers.IO) {
         val process = ProcessBuilder(command).start()
@@ -33,6 +52,14 @@ class ProcessCommandRunner : CommandRunner {
         val stderrLines = mutableListOf<String>()
 
         coroutineScope {
+            val inJob = launch(Dispatchers.IO) {
+                process.outputStream.use { out ->
+                    if (stdinContent != null) {
+                        out.write(stdinContent.toByteArray(StandardCharsets.UTF_8))
+                        out.flush()
+                    }
+                }
+            }
             val outJob = launch(Dispatchers.IO) {
                 BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
                     var line: String?
@@ -53,6 +80,7 @@ class ProcessCommandRunner : CommandRunner {
                     }
                 }
             }
+            inJob.join()
             outJob.join()
             errJob.join()
         }

@@ -45,6 +45,7 @@ class DeployOrchestrator(
                       grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
                     fi
                     mkdir -p $quotedDir $quotedDir/secrets
+                    chmod 700 $quotedDir/secrets
                 """.trimIndent()
                 val res = ssh.exec(config, prepareCmd) { line, err -> onLog("prepare", line, err) }
                 if (!res.isSuccess) error("Falha ao preparar Droplet (exit=${res.exitCode})")
@@ -90,18 +91,28 @@ class DeployOrchestrator(
         }
 
         // Step 3: Upload docker-compose.prod.yml, .env & file secrets
-        if (!runStep("upload", "Enviar docker-compose.prod.yml, .env e segredos", onStepUpdate) {
+        val composeFileName = config.resolvedComposeFile()
+        val quotedCompose = if (composeFileName.matches(Regex("^[a-zA-Z0-9._/-]+$"))) {
+            composeFileName
+        } else {
+            SshExecutor.shellQuote(composeFileName)
+        }
+        if (!runStep("upload", "Enviar $composeFileName, .env e segredos", onStepUpdate) {
                 val resolvedConfig = secretResolver.resolveConfig(config)
-                val composeContent = ProdTemplates.dockerCompose(resolvedConfig)
                 val envContent = ProdTemplates.envFile(resolvedConfig, maskSecrets = false)
 
-                val composeRes = ssh.uploadTextFile(
-                    config = resolvedConfig,
-                    content = composeContent,
-                    remotePath = "$remoteDir/docker-compose.prod.yml",
-                    chmodMode = "644",
-                ) { line, err -> onLog("upload", line, err) }
-                if (!composeRes.isSuccess) error("Falha ao enviar docker-compose.prod.yml")
+                if (resolvedConfig.usesCustomComposeFile()) {
+                    onLog("upload", "Usando compose customizado do repositório: $composeFileName", false)
+                } else {
+                    val composeContent = ProdTemplates.dockerCompose(resolvedConfig)
+                    val composeRes = ssh.uploadTextFile(
+                        config = resolvedConfig,
+                        content = composeContent,
+                        remotePath = "$remoteDir/$composeFileName",
+                        chmodMode = "644",
+                    ) { line, err -> onLog("upload", line, err) }
+                    if (!composeRes.isSuccess) error("Falha ao enviar $composeFileName")
+                }
 
                 val envRes = ssh.uploadTextFile(
                     config = resolvedConfig,
@@ -117,12 +128,12 @@ class DeployOrchestrator(
                         config = resolvedConfig,
                         content = secretValue,
                         remotePath = "$remoteDir/secrets/$fileName",
-                        chmodMode = "600",
+                        chmodMode = "444",
                     ) { line, err -> onLog("upload", line, err) }
                     if (!secRes.isSuccess) error("Falha ao enviar segredo $fileName")
                 }
 
-                "Arquivos enviados (permissão 600 para .env e segredos)"
+                "Arquivos enviados (.env 600; segredos 444 em secrets/ 700)"
             }
         ) return false
 
@@ -145,20 +156,38 @@ class DeployOrchestrator(
                 ) {
                     val serverArg = resolvedConfig.registryServer.trim()
                         .ifEmpty { resolvedConfig.dockerImage.trim().substringBefore("/") }
-                    val loginCmd = "printf '%s' ${SshExecutor.shellQuote(resolvedConfig.registryPassword)} | " +
-                        "docker login ${SshExecutor.shellQuote(serverArg)} -u ${SshExecutor.shellQuote(resolvedConfig.registryUser.trim())} --password-stdin"
-                    val loginRes = ssh.exec(resolvedConfig, loginCmd) { line, err -> onLog("docker", line, err) }
+                    val loginCmd = "docker login ${SshExecutor.shellQuote(serverArg)} " +
+                        "-u ${SshExecutor.shellQuote(resolvedConfig.registryUser.trim())} --password-stdin"
+                    val loginRes = ssh.execWithStdin(
+                        config = resolvedConfig,
+                        remoteCommand = loginCmd,
+                        stdinContent = resolvedConfig.registryPassword,
+                    ) { line, err -> onLog("docker", line, err) }
                     if (!loginRes.isSuccess) error("Falha no docker login em $serverArg (exit=${loginRes.exitCode})")
                 }
 
                 val upCmd = if (resolvedConfig.usesPrebuiltImage()) {
-                    "cd $quotedDir && docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d"
+                    "cd $quotedDir && docker compose -f $quotedCompose pull && docker compose -f $quotedCompose up -d"
                 } else {
-                    "cd $quotedDir && docker compose -f docker-compose.prod.yml up -d --build"
+                    "cd $quotedDir && docker compose -f $quotedCompose up -d --build"
                 }
                 val res = ssh.exec(resolvedConfig, upCmd) { line, err -> onLog("docker", line, err) }
                 if (!res.isSuccess) error("Falha no docker compose up (exit=${res.exitCode})")
-                "Contêiner ${resolvedConfig.appName} iniciado"
+
+                if (resolvedConfig.postDeployCmd.isNotBlank()) {
+                    onLog("post-deploy", "Executando comando pós-deploy: ${resolvedConfig.postDeployCmd}", false)
+                    val execCmd = "cd $quotedDir && docker compose -f $quotedCompose exec -T " +
+                        "${SshExecutor.shellQuote(resolvedConfig.appName.trim())} sh -c " +
+                        SshExecutor.shellQuote(resolvedConfig.postDeployCmd)
+                    val postRes = ssh.exec(resolvedConfig, execCmd) { line, err -> onLog("post-deploy", line, err) }
+                    if (!postRes.isSuccess) {
+                        val rbNote = maybeAutoRollback(resolvedConfig, quotedDir, onLog)
+                        error("Falha no comando pós-deploy (exit=${postRes.exitCode})$rbNote")
+                    }
+                    "Contêiner ${resolvedConfig.appName} iniciado + pós-deploy OK"
+                } else {
+                    "Contêiner ${resolvedConfig.appName} iniciado"
+                }
             }
         ) return false
 

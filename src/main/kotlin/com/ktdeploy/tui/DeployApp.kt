@@ -85,7 +85,7 @@ class DeployApp(
         val tuiConfig = TuiConfig.withAnimation(Duration.ofMillis(100))
         try {
             TuiRunner.create(tuiConfig).use { runner ->
-                runner.setWindowTitle("kt-deploy • DigitalOcean Droplet")
+                runner.setWindowTitle("Konvey • Docker SSH Deploy")
                 runner.run(
                     { event, tui ->
                         if (event is KeyEvent) {
@@ -160,19 +160,20 @@ class DeployApp(
                     key.isCharIgnoreCase('r') && !preflightRunning -> {
                         startPreflight()
                     }
-                    key.code() == KeyCode.ENTER && !preflightRunning -> {
+                    (key.code() == KeyCode.ENTER || key.isCharIgnoreCase('n')) && !preflightRunning -> {
                         val sshFailed = preflightChecks.any { it.id == "ssh" && it.status == StepStatus.FAILED }
                         if (!sshFailed) {
                             currentScreen = Screen.REVIEW
                         }
                     }
+                    else -> preflightScreen.handleKey(key, preflightLogs.size)
                 }
             }
 
             Screen.REVIEW -> {
                 when {
                     key.code() == KeyCode.ESCAPE -> currentScreen = Screen.PREFLIGHT
-                    key.code() == KeyCode.ENTER -> {
+                    key.code() == KeyCode.ENTER || key.isCharIgnoreCase('n') -> {
                         currentScreen = Screen.EXECUTION
                         startDeploy()
                     }
@@ -184,7 +185,7 @@ class DeployApp(
                 when {
                     key.code() == KeyCode.ESCAPE && !deployRunning -> currentScreen = Screen.REVIEW
                     key.isCharIgnoreCase('r') && !deployRunning && deploySucceeded == false -> startDeploy()
-                    key.code() == KeyCode.ENTER && !deployRunning -> currentScreen = Screen.SUMMARY
+                    (key.code() == KeyCode.ENTER || key.isCharIgnoreCase('n')) && !deployRunning -> currentScreen = Screen.SUMMARY
                     else -> executionScreen.handleKey(key, deployLogs.size)
                 }
             }
@@ -205,6 +206,7 @@ class DeployApp(
         preflightChecks.clear()
         preflightChecks.addAll(preflightChecker.initialChecks(cfg))
         preflightLogs.clear()
+        preflightScreen.resetScroll()
         preflightRunning = true
 
         preflightJob = scope.launch {
@@ -314,7 +316,7 @@ class DeployApp(
             Span.styled(" [LIVE SSH] ", Style.EMPTY.bg(Color.GREEN).fg(Color.BLACK).bold())
         }
         val headerLine = Line.from(
-            Span.styled(" kt-deploy ", Style.EMPTY.bg(Color.CYAN).fg(Color.BLACK).bold()),
+            Span.styled(" konvey ", Style.EMPTY.bg(Color.CYAN).fg(Color.BLACK).bold()),
             Span.raw("  "),
             modeBadge,
             Span.raw("  "),
@@ -356,14 +358,14 @@ class DeployApp(
     private fun renderFooter(frame: Frame, area: Rect) {
         val hint = when (currentScreen) {
             Screen.CONFIG -> when {
-                editingEnvModal -> "Tab: envVars/fileSecrets  │  a: adicionar  │  Enter: editar  │  d: remover  │  Esc: voltar"
+                editingEnvModal -> "Tab/←/→: env/secrets  │  ↑/↓: navegar  │  a: adicionar  │  Enter: editar  │  d: remover  │  Esc: voltar"
                 configScreen.editing -> "Digitando valor  │  Enter: confirmar  │  Esc: cancelar  │  Ctrl+C: sair"
-                else -> "↑/↓/Tab: navegar  │  Enter: editar  │  e: envVars/secrets  │  Ctrl+S: salvar  │  F5: avançar  │  q: sair"
+                else -> "↑/↓: navegar  │  Enter: editar  │  e: env/secrets  │  s: salvar  │  n: avançar  │  q: sair"
             }
-            Screen.PREFLIGHT -> "r: reexecutar checagens  │  Enter: revisar arquivos  │  Esc: voltar  │  q: sair"
-            Screen.REVIEW -> "←/→ ou 1-3: trocar aba  │  ↑/↓: rolar  │  Enter: iniciar deploy  │  Esc: voltar  │  q: sair"
-            Screen.EXECUTION -> "↑/↓/PgUp/PgDn: rolar logs  │  End: seguir  │  Enter: resumo (após concluir)  │  r: tentar novamente  │  q: sair"
-            Screen.SUMMARY -> "↑/↓: rolar snippet Nginx  │  Esc: voltar à configuração  │  q: sair"
+            Screen.PREFLIGHT -> "↑/↓/u/d: rolar  │  f: seguir  │  r: reexecutar  │  Enter/n: avançar  │  Esc: voltar  │  q: sair"
+            Screen.REVIEW -> "Tab/←/→/1-3: aba  │  ↑/↓/u/d: rolar  │  Enter/n: iniciar deploy  │  Esc: voltar  │  q: sair"
+            Screen.EXECUTION -> "↑/↓: rolar  │  u/d: pág  │  f: seguir  │  r: tentar novamente  │  Enter/n: resumo  │  Esc: voltar  │  q: sair"
+            Screen.SUMMARY -> "↑/↓/u/d: rolar snippet  │  Esc: voltar à configuração  │  q: sair"
         }
         val footer = Paragraph.builder()
             .text(Text.from(Line.styled(" $hint", Style.EMPTY.fg(Color.GRAY))))

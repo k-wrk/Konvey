@@ -52,17 +52,18 @@ class EnvEditorScreen {
 
         return when {
             key.code() == KeyCode.ESCAPE -> Result.Close
-            key.code() == KeyCode.TAB || key.code() == KeyCode.LEFT || key.code() == KeyCode.RIGHT -> {
+            key.code() == KeyCode.TAB || key.code() == KeyCode.LEFT || key.code() == KeyCode.RIGHT ||
+                key.isChar('h') || key.isChar('l') -> {
                 mode = if (mode == Mode.ENV_VARS) Mode.FILE_SECRETS else Mode.ENV_VARS
                 selectedIndex = 0
                 feedback = ""
                 Result.None
             }
-            key.code() == KeyCode.UP -> {
+            key.code() == KeyCode.UP || key.isChar('k') -> {
                 selectedIndex = (selectedIndex - 1).coerceAtLeast(0)
                 Result.None
             }
-            key.code() == KeyCode.DOWN -> {
+            key.code() == KeyCode.DOWN || key.isChar('j') -> {
                 selectedIndex = (selectedIndex + 1).coerceAtMost((entries.size - 1).coerceAtLeast(0))
                 Result.None
             }
@@ -170,9 +171,9 @@ class EnvEditorScreen {
             .text(
                 Text.from(
                     Line.from(
-                        Span.styled(" envVars (${config.envVars.size}) ", envTabStyle),
+                        Span.styled(" env (${config.envVars.size}) ", envTabStyle),
                         Span.raw("  "),
-                        Span.styled(" fileSecrets (${config.fileSecrets.size}) ", secTabStyle),
+                        Span.styled(" secrets (${config.fileSecrets.size}) ", secTabStyle),
                     ),
                 ),
             )

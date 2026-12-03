@@ -1,17 +1,22 @@
 package com.ktdeploy.model
 
+import com.ktdeploy.cli.StackPreset
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.nio.file.attribute.PosixFilePermissions
 
+@OptIn(ExperimentalSerializationApi::class)
 class DeployProfileStore(
-    private val profilesDir: Path = Paths.get(System.getProperty("user.home"), ".kt-deploy", "profiles"),
+    private val profilesDir: Path = Paths.get(System.getProperty("user.home"), ".konvey", "profiles"),
 ) {
     private val json = Json {
         prettyPrint = true
         ignoreUnknownKeys = true
         encodeDefaults = true
+        explicitNulls = false
     }
 
     fun listProfiles(): List<String> {
@@ -28,19 +33,32 @@ class DeployProfileStore(
 
     fun loadFile(file: Path): DeployConfig? {
         if (!Files.exists(file)) return null
-        return json.decodeFromString(DeployConfig.serializer(), Files.readString(file))
+        val defaultProfile = file.fileName.toString().removeSuffix(".json")
+        return json.decodeFromString(DeployConfigFile.serializer(), Files.readString(file))
+            .toDeployConfig(defaultProfile)
     }
 
     fun save(config: DeployConfig): Path = saveToFile(config, profilePath(config.profileName))
 
     fun saveToFile(config: DeployConfig, file: Path): Path {
-        file.parent?.let { Files.createDirectories(it) }
+        file.parent?.let { parent ->
+            Files.createDirectories(parent)
+            if (parent.normalize() == profilesDir.normalize()) {
+                runCatching { Files.setPosixFilePermissions(parent, PosixFilePermissions.fromString("rwx------")) }
+            }
+        }
         val sanitized = config.sanitizedForProfileStorage()
-        Files.writeString(file, json.encodeToString(DeployConfig.serializer(), sanitized))
+        val fileDto = DeployConfigFile.fromDeployConfig(sanitized)
+        Files.writeString(file, json.encodeToString(DeployConfigFile.serializer(), fileDto))
+        runCatching { Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------")) }
         return file
     }
 
-    fun initExampleFile(nameOrPath: String, workingDir: Path = Paths.get("").toAbsolutePath()): Path {
+    fun initExampleFile(
+        nameOrPath: String,
+        workingDir: Path = Paths.get("").toAbsolutePath(),
+        stack: StackPreset? = null,
+    ): Path {
         val trimmed = nameOrPath.trim()
         require(trimmed.isNotEmpty()) { "Informe um nome ou caminho para o arquivo de exemplo." }
 
@@ -51,36 +69,46 @@ class DeployProfileStore(
 
         val baseName = targetPath.fileName.toString().removeSuffix(".json")
         val sanitizedAppName = baseName.replace(Regex("[^a-zA-Z0-9._-]"), "-").ifEmpty { "my-app" }
+        val dbName = sanitizedAppName.replace('-', '_')
+        val preset = stack ?: StackPreset.GENERIC
+        val dbFormat = preset.defaultDbFormat
+        val urlKey = if (dbFormat == "uri") "DATABASE_URL" else "SPRING_DATASOURCE_URL"
+        val userKey = if (dbFormat == "split") "DB_USERNAME" else "SPRING_DATASOURCE_USERNAME"
+        val passKey = if (dbFormat == "split") "DB_PASSWORD" else "SPRING_DATASOURCE_PASSWORD"
+
         val example = DeployConfig(
             profileName = baseName,
             appName = sanitizedAppName,
             repoUrl = "https://github.com/seu-usuario/$sanitizedAppName.git",
             branch = "main",
             remoteDir = "/opt/$sanitizedAppName",
-            sshHost = "10.116.0.5",
+            sshHost = "",
             sshUser = "root",
             sshPort = 22,
             sshKeyPath = "~/.ssh/id_ed25519",
             hostBindIp = "0.0.0.0",
-            hostPort = 8080,
-            containerPort = 8080,
-            memoryLimit = "1536M",
+            hostPort = preset.defaultContainerPort,
+            containerPort = preset.defaultContainerPort,
+            memoryLimit = if (preset == StackPreset.SPRING_BOOT) "1536M" else "1024M",
             publicBaseUrl = "https://$sanitizedAppName.seudominio.com",
-            healthcheckPath = "/actuator/health",
-            readinessPath = "/actuator/health/readiness",
-            managedDbEnabled = true,
-            dbHost = "db-postgresql-do-user-0.b.db.ondigitalocean.com",
-            dbPort = 25060,
-            dbName = sanitizedAppName.replace('-', '_'),
-            dbUser = "doadmin",
-            dbPassword = "",
-            dbUrlEnvKey = "SPRING_DATASOURCE_URL",
-            dbUserEnvKey = "SPRING_DATASOURCE_USERNAME",
-            dbPasswordEnvKey = "SPRING_DATASOURCE_PASSWORD",
-            envVars = mapOf(
-                "SPRING_PROFILES_ACTIVE" to "production",
-            ),
+            healthcheckPath = preset.defaultHealthcheck,
+            readinessPath = preset.defaultReadiness,
+            managedDbEnabled = false,
+            dbMode = "docker",
+            dbEngine = "postgres",
+            dbFormat = dbFormat,
+            dbHost = "",
+            dbPort = 5432,
+            dbName = dbName,
+            dbUser = dbName,
+            dbPassword = "env:DB_PASSWORD",
+            dbUrlEnvKey = urlKey,
+            dbUserEnvKey = userKey,
+            dbPasswordEnvKey = passKey,
+            envVars = preset.defaultEnv,
             fileSecrets = emptyMap(),
+            redisEnabled = preset == StackPreset.LARAVEL,
+            postDeployCmd = preset.defaultPostDeployCmd,
         )
         return saveToFile(example, targetPath)
     }

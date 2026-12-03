@@ -78,4 +78,65 @@ class ProdTemplatesTest {
         assertTrue(nginx.contains("location = /actuator/prometheus"))
         assertTrue(nginx.contains("proxy_set_header X-Forwarded-Proto https;"))
     }
+
+    @Test
+    fun `dockerCompose and envFile support Laravel with Docker postgres, split env keys, redis, and workers`() {
+        val laravel = DeployConfig(
+            appName = "my-laravel",
+            repoUrl = "https://github.com/org/laravel.git",
+            sshHost = "10.116.0.9",
+            healthcheckPath = "/up",
+            readinessPath = "/up",
+            managedDbEnabled = false,
+            dbMode = "docker",
+            dbEngine = "postgres",
+            dbFormat = "split",
+            dbName = "laravel_prod",
+            dbUser = "laravel",
+            dbPassword = "db-secret",
+            dbUserEnvKey = "DB_USERNAME",
+            dbPasswordEnvKey = "DB_PASSWORD",
+            redisEnabled = true,
+            workers = mapOf("queue" to "php artisan queue:work --tries=3"),
+            envVars = mapOf("APP_ENV" to "production"),
+        )
+
+        val yaml = ProdTemplates.dockerCompose(laravel)
+        assertTrue(yaml.contains("  db:"))
+        assertTrue(yaml.contains("image: postgres:17-alpine"))
+        assertTrue(yaml.contains("  redis:"))
+        assertTrue(yaml.contains("  my-laravel-queue:"))
+        assertTrue(yaml.contains("php artisan queue:work --tries=3"))
+        assertTrue(yaml.contains("my_laravel_dbdata:"))
+        assertTrue(yaml.contains("http://localhost:8080/up"))
+        assertFalse(yaml.contains("status\":\"UP"))
+
+        val env = ProdTemplates.envFile(laravel, maskSecrets = false)
+        assertTrue(env.contains("DB_HOST=db"))
+        assertTrue(env.contains("DB_PORT=5432"))
+        assertTrue(env.contains("DB_DATABASE=laravel_prod"))
+        assertTrue(env.contains("DB_USERNAME=laravel"))
+        assertTrue(env.contains("DB_PASSWORD=db-secret"))
+        assertTrue(env.contains("REDIS_HOST=redis"))
+        assertTrue(env.contains("REDIS_URL=redis://redis:6379"))
+    }
+
+    @Test
+    fun `envFile builds DATABASE_URL uri format for Django or Node`() {
+        val django = DeployConfig(
+            appName = "my-django",
+            repoUrl = "https://github.com/org/django.git",
+            sshHost = "10.116.0.10",
+            dbMode = "docker",
+            dbEngine = "postgres",
+            dbFormat = "uri",
+            dbUrlEnvKey = "DATABASE_URL",
+            dbName = "appdb",
+            dbUser = "appuser",
+            dbPassword = "p@ss",
+        )
+
+        val env = ProdTemplates.envFile(django, maskSecrets = false)
+        assertTrue(env.contains("DATABASE_URL=postgresql://appuser:p%40ss@db:5432/appdb"))
+    }
 }

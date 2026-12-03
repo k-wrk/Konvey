@@ -68,10 +68,20 @@ class DeployProfileStoreTest {
             val created = store.initExampleFile("keshier-prod", tempDir)
 
             assertEquals(tempDir.resolve("keshier-prod.json"), created)
+            val rawJson = Files.readString(created)
+            assertEquals(true, rawJson.contains("\"app\""))
+            assertEquals(true, rawJson.contains("\"server\""))
+            assertEquals(true, rawJson.contains("\"container\""))
+            assertEquals(true, rawJson.contains("\"database\""))
+            assertEquals(false, rawJson.contains("\"registry\""))
+            assertEquals(false, rawJson.contains("\"proxy\""))
+            assertEquals(false, rawJson.contains("SPRING_"))
+            assertEquals(false, rawJson.contains("/actuator/"))
+
             val loaded = store.loadFile(created)
             assertNotNull(loaded)
             assertEquals("keshier-prod", loaded.appName)
-            assertEquals("", loaded.dbPassword)
+            assertEquals("env:DB_PASSWORD", loaded.dbPassword)
 
             val threw = runCatching { store.initExampleFile("keshier-prod", tempDir) }.isFailure
             assertEquals(true, threw)

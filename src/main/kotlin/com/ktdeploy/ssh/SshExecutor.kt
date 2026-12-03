@@ -1,9 +1,6 @@
 package com.ktdeploy.ssh
 
 import com.ktdeploy.model.DeployConfig
-import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.file.attribute.PosixFilePermissions
 
 class SshExecutor(
     private val runner: CommandRunner = ProcessCommandRunner(),
@@ -22,6 +19,24 @@ class SshExecutor(
         return runner.run(cmd, onLine)
     }
 
+    suspend fun execWithStdin(
+        config: DeployConfig,
+        remoteCommand: String,
+        stdinContent: String,
+        onLine: (line: String, isError: Boolean) -> Unit = { _, _ -> },
+    ): CommandResult {
+        val cmd = buildSshCommand(config, remoteCommand)
+        if (dryRun) {
+            onLine("[dry-run] ssh ${config.sshUser}@${config.sshHost}: $remoteCommand (stdin masked)", false)
+            return CommandResult(0, listOf("dry-run"), emptyList())
+        }
+        return runner.runWithStdin(cmd, stdinContent, onLine)
+    }
+
+    /**
+     * Streams file content directly over SSH stdin with `umask 077` so secrets never
+     * touch local `/tmp` and never exist world-readable on the remote host before `chmod`.
+     */
     suspend fun uploadTextFile(
         config: DeployConfig,
         content: String,
@@ -29,28 +44,14 @@ class SshExecutor(
         chmodMode: String = "644",
         onLine: (line: String, isError: Boolean) -> Unit = { _, _ -> },
     ): CommandResult {
+        require(chmodMode.matches(Regex("^[0-7]{3,4}$"))) { "Modo chmod inválido: $chmodMode" }
         if (dryRun) {
             onLine("[dry-run] upload -> $remotePath (chmod $chmodMode)", false)
             return CommandResult(0, listOf("dry-run"), emptyList())
         }
-
-        val tempFile: Path = Files.createTempFile("kt-deploy-", ".tmp")
-        return try {
-            try {
-                Files.setPosixFilePermissions(tempFile, PosixFilePermissions.fromString("rw-------"))
-            } catch (_: UnsupportedOperationException) {
-                // Non-POSIX filesystem fallback
-            }
-            Files.writeString(tempFile, content)
-
-            val scpCmd = buildScpCommand(config, tempFile.toAbsolutePath().toString(), remotePath)
-            val scpResult = runner.run(scpCmd, onLine)
-            if (!scpResult.isSuccess) return scpResult
-
-            exec(config, "chmod $chmodMode ${shellQuote(remotePath)}", onLine)
-        } finally {
-            Files.deleteIfExists(tempFile)
-        }
+        val quotedPath = shellQuote(remotePath)
+        val remoteCmd = "umask 077 && cat > $quotedPath && chmod $chmodMode $quotedPath"
+        return execWithStdin(config, remoteCmd, content, onLine)
     }
 
     fun buildSshCommand(config: DeployConfig, remoteCommand: String): List<String> {
@@ -83,7 +84,7 @@ class SshExecutor(
             cmd += listOf("-i", expandedKey)
         }
         cmd += localPath
-        cmd += "${config.sshUser.trim()}@${config.sshHost.trim()}:$remotePath"
+        cmd += "${config.sshUser.trim()}@${config.sshHost.trim()}:${shellQuote(remotePath)}"
         return cmd
     }
 

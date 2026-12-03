@@ -21,7 +21,7 @@ class OpsRunner(
 
         val psRes = ssh.exec(
             config,
-            "docker ps -a --filter name=^/$app$ --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'",
+            "docker ps -a --filter name=${SshExecutor.shellQuote("^/$app$")} --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'",
         )
         if (!psRes.isSuccess) {
             out("Erro SSH/Docker: ${psRes.combinedOutput()}")
@@ -86,8 +86,10 @@ class OpsRunner(
             return false
         }
 
+        val composeFile = config.resolvedComposeFile()
+        val composeArg = if (composeFile.matches(Regex("^[a-zA-Z0-9._/-]+$"))) composeFile else SshExecutor.shellQuote(composeFile)
         val rbCmd = "docker tag ${SshExecutor.shellQuote(prevImage)} ${SshExecutor.shellQuote(appImage)} && " +
-            "cd $quotedDir && docker compose -f docker-compose.prod.yml up -d --no-build"
+            "cd $quotedDir && docker compose -f $composeArg up -d --no-build"
         val upRes = ssh.exec(config, rbCmd) { line, _ -> out(line) }
         if (!upRes.isSuccess) {
             out("Erro ao subir versão anterior (exit=${upRes.exitCode}).")

@@ -17,8 +17,8 @@ class PreflightChecker(
         if (shouldValidateBindIp(config.hostBindIp)) {
             list += CheckItem("bind_ip", "Interface de rede do hostBindIp (${config.hostBindIp.trim()})")
         }
-        if (config.managedDbEnabled) {
-            list += CheckItem("managed_db", "Conectividade TCP ao PostgreSQL Gerenciado (${config.dbHost}:${config.dbPort})")
+        if (config.isManagedDb()) {
+            list += CheckItem("managed_db", "Conectividade TCP ao banco gerenciado (${config.dbHost}:${config.dbPort})")
         }
         return list
     }
@@ -167,11 +167,11 @@ class PreflightChecker(
             results += bindItem
         }
 
-        // 5. Managed PostgreSQL TCP connectivity (Trusted Sources)
-        if (config.managedDbEnabled) {
+        // 5. Managed DB TCP connectivity (Trusted Sources)
+        if (config.isManagedDb()) {
             val dbRunning = CheckItem(
                 "managed_db",
-                "Conectividade TCP ao PostgreSQL Gerenciado (${config.dbHost}:${config.dbPort})",
+                "Conectividade TCP ao banco gerenciado (${config.dbHost}:${config.dbPort})",
                 StepStatus.RUNNING,
             )
             onUpdate(dbRunning)

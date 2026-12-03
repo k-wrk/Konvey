@@ -99,11 +99,11 @@ class ConfigScreen(
         }
 
         return when {
-            key.code() == KeyCode.UP -> {
+            key.code() == KeyCode.UP || key.isChar('k') -> {
                 selectedIndex = (selectedIndex - 1).coerceAtLeast(0)
                 Action.None
             }
-            key.code() == KeyCode.DOWN || key.code() == KeyCode.TAB -> {
+            key.code() == KeyCode.DOWN || key.code() == KeyCode.TAB || key.isChar('j') -> {
                 selectedIndex = (selectedIndex + 1).coerceAtMost(visibleFields.lastIndex)
                 Action.None
             }
@@ -120,9 +120,9 @@ class ConfigScreen(
                 }
                 Action.None
             }
-            key.hasCtrl() && key.isCharIgnoreCase('s') -> Action.SaveProfile
+            key.isCharIgnoreCase('s') -> Action.SaveProfile
             key.isCharIgnoreCase('e') -> Action.OpenEnvEditor
-            key.code() == KeyCode.F5 || (key.hasCtrl() && key.isCharIgnoreCase('n')) -> {
+            key.isCharIgnoreCase('n') || key.code() == KeyCode.F5 -> {
                 val errors = config.validate()
                 if (errors.isEmpty()) {
                     feedbackMessage = ""
@@ -187,7 +187,7 @@ class ConfigScreen(
             .split(area)
 
         val visibleFields = activeFields()
-        val formBlock = Theme.panel("Configuração do Deploy (Enter edita • Ctrl+S salva perfil • F5 avança)", active = true)
+        val formBlock = Theme.panel("Configuração do Deploy (Enter edita • s salva • n avança)", active = true)
         val inner = formBlock.inner(chunks[0])
         frame.renderWidget(formBlock, chunks[0])
 
@@ -235,7 +235,7 @@ class ConfigScreen(
             Line.styled(feedbackMessage, if (feedbackIsError) Theme.error else Theme.success)
         } else {
             Line.styled(
-                "Pronto. Preencha os campos obrigatórios e pressione F5 (ou Ctrl+N) para iniciar as pré-checagens.",
+                "Pronto. Preencha os campos obrigatórios e pressione n para iniciar as pré-checagens.",
                 Theme.muted,
             )
         }

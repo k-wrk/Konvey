@@ -72,7 +72,7 @@ class DeployOrchestratorTest {
             statuses.keys.toList(),
         )
         assertTrue(statuses.values.all { it == StepStatus.SUCCESS })
-        assertTrue(runner.commands.any { it.first() == "scp" })
+        assertTrue(runner.commands.any { it.last().contains("umask 077 && cat >") })
         assertTrue(runner.commands.any { it.last().contains("docker compose -f docker-compose.prod.yml up -d --build") })
     }
 

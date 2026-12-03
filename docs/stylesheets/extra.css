@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Konvey Documentation Theme
+   Obsidian (#0b0e14) + Electric Cyan (#06b6d4 / #22d3ee)
+   ========================================================================== */
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 192;
+  --md-primary-fg-color: #06b6d4;
+  --md-primary-fg-color--light: #22d3ee;
+  --md-primary-fg-color--dark: #0891b2;
+  --md-primary-bg-color: #0b0e14;
+  --md-primary-bg-color--light: #cffafe;
+
+  --md-accent-fg-color: #22d3ee;
+  --md-accent-fg-color--transparent: rgba(34, 211, 238, 0.14);
+
+  --md-default-bg-color: #0b0e14;
+  --md-default-bg-color--light: #111622;
+  --md-default-bg-color--lighter: #171e2e;
+  --md-default-bg-color--lightest: #232c40;
+
+  --md-default-fg-color: #e6edf7;
+  --md-default-fg-color--light: #9fb0cc;
+  --md-default-fg-color--lighter: #6b7c99;
+  --md-default-fg-color--lightest: rgba(159, 176, 204, 0.14);
+
+  --md-typeset-a-color: #22d3ee;
+  --md-code-bg-color: #111622;
+  --md-code-fg-color: #dbeafe;
+  --md-code-hl-color: rgba(6, 182, 212, 0.25);
+
+  --md-footer-bg-color: #07090e;
+  --md-footer-bg-color--dark: #05070b;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0891b2;
+  --md-primary-fg-color--light: #06b6d4;
+  --md-primary-fg-color--dark: #0e7490;
+  --md-accent-fg-color: #0891b2;
+  --md-accent-fg-color--transparent: rgba(8, 145, 178, 0.08);
+  --md-typeset-a-color: #0891b2;
+  --md-code-bg-color: #f1f5f9;
+}
+
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  background-color: rgba(11, 14, 20, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1c2436;
+}
+
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 {
+  color: #f1f5f9;
+  letter-spacing: -0.025em;
+}
+
+.md-typeset .md-button {
+  border-radius: 9999px;
+  font-weight: 600;
+  padding: 0.62em 1.5em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.md-typeset .md-button--primary {
+  background-color: #06b6d4;
+  border-color: #06b6d4;
+  color: #0b0e14;
+}
+
+.md-typeset .md-button--primary:hover {
+  background-color: #22d3ee;
+  border-color: #22d3ee;
+  color: #0b0e14;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.35);
+}
+
+/* Full-width Bun-inspired Landing Page */
+.konvey-landing {
+  max-width: 58rem;
+  margin: 0 auto;
+}
+
+.konvey-hero-center {
+  text-align: center;
+  padding: 2.2rem 0 1.8rem;
+}
+
+.konvey-mascot {
+  width: 156px;
+  height: 156px;
+  object-fit: cover;
+  border-radius: 1.5rem;
+  margin: 0 auto 1.25rem;
+  display: block;
+  box-shadow: 0 16px 40px rgba(6, 182, 212, 0.18);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+}
+
+.konvey-hero-title {
+  font-size: clamp(2rem, 4vw, 3.1rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.035em !important;
+  margin: 0 auto 1rem !important;
+  max-width: 42rem;
+}
+
+[data-md-color-scheme="slate"] .konvey-hero-title {
+  background: linear-gradient(135deg, #ffffff 30%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.konvey-hero-subtitle {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 38rem;
+  margin: 0 auto 1.6rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.konvey-install-box {
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+  text-align: left;
+}
+
+.konvey-cta-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Terminal TUI showcase */
+.konvey-terminal {
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid #1f293d;
+  background: #0d111a;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  margin: 2rem 0;
+}
+
+.konvey-terminal__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  background: #141a27;
+  border-bottom: 1px solid #1f293d;
+}
+
+.konvey-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.konvey-dot--red { background: #ef4444; }
+.konvey-dot--yellow { background: #f59e0b; }
+.konvey-dot--green { background: #22c55e; }
+
+.konvey-terminal__title {
+  margin-left: 0.5rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.konvey-terminal pre {
+  margin: 0 !important;
+}
+
+.konvey-terminal pre > code {
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 0.8rem !important;
+  line-height: 1.55 !important;
+}
+
+.konvey-section-title {
+  text-align: center;
+  margin-top: 2.2rem !important;
+  margin-bottom: 1.2rem !important;
+}
+
+/* Polished grid cards */
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
+  background-color: #111622;
+  border: 1px solid #1f293d;
+  border-radius: 0.85rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover {
+  border-color: #06b6d4;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.md-typeset pre > code {
+  border-radius: 0.6rem;
+}

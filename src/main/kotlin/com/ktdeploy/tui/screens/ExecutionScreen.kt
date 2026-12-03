@@ -26,24 +26,29 @@ class ExecutionScreen {
     }
 
     fun handleKey(key: KeyEvent, totalLogs: Int): Boolean {
-        return when (key.code()) {
-            KeyCode.UP -> {
-                logScrollFromBottom = (logScrollFromBottom + 1).coerceAtMost(totalLogs.coerceAtLeast(0))
+        val maxOffset = totalLogs.coerceAtLeast(0)
+        return when {
+            key.code() == KeyCode.UP || key.isChar('k') -> {
+                logScrollFromBottom = (logScrollFromBottom + 1).coerceAtMost(maxOffset)
                 true
             }
-            KeyCode.DOWN -> {
+            key.code() == KeyCode.DOWN || key.isChar('j') -> {
                 logScrollFromBottom = (logScrollFromBottom - 1).coerceAtLeast(0)
                 true
             }
-            KeyCode.PAGE_UP -> {
-                logScrollFromBottom = (logScrollFromBottom + 10).coerceAtMost(totalLogs.coerceAtLeast(0))
+            key.code() == KeyCode.PAGE_UP || key.isChar('u') -> {
+                logScrollFromBottom = (logScrollFromBottom + 10).coerceAtMost(maxOffset)
                 true
             }
-            KeyCode.PAGE_DOWN -> {
+            key.code() == KeyCode.PAGE_DOWN || key.isChar('d') -> {
                 logScrollFromBottom = (logScrollFromBottom - 10).coerceAtLeast(0)
                 true
             }
-            KeyCode.END -> {
+            key.code() == KeyCode.HOME || key.isChar('g') -> {
+                logScrollFromBottom = maxOffset
+                true
+            }
+            key.code() == KeyCode.END || key.isChar('f') || key.isChar('G') -> {
                 logScrollFromBottom = 0
                 true
             }
@@ -113,7 +118,7 @@ class ExecutionScreen {
         frame.renderWidget(stepsParagraph, chunks[1])
 
         val logsBlock = Theme.panel(
-            if (logScrollFromBottom == 0) "Logs em tempo real (↑/↓ rolar)" else "Logs (offset -$logScrollFromBottom • End segue)",
+            if (logScrollFromBottom == 0) "Logs em tempo real (↑/↓ rolar • u/d pág)" else "Logs (offset -$logScrollFromBottom • f seguir)",
             active = !running,
         )
         val inner = logsBlock.inner(chunks[2])

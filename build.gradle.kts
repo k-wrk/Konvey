@@ -46,7 +46,7 @@ graalvmNative {
     }
     binaries {
         named("main") {
-            imageName.set("kt-deploy")
+            imageName.set("konvey")
             mainClass.set("com.ktdeploy.MainKt")
             javaLauncher.set(
                 javaToolchains.launcherFor {

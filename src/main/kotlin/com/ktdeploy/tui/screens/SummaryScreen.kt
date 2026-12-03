@@ -20,13 +20,29 @@ class SummaryScreen {
     private var scrollOffset: Int = 0
 
     fun handleKey(key: KeyEvent): Boolean {
-        return when (key.code()) {
-            KeyCode.UP -> {
+        return when {
+            key.code() == KeyCode.UP || key.isChar('k') -> {
                 scrollOffset = (scrollOffset - 1).coerceAtLeast(0)
                 true
             }
-            KeyCode.DOWN -> {
+            key.code() == KeyCode.DOWN || key.isChar('j') -> {
                 scrollOffset += 1
+                true
+            }
+            key.code() == KeyCode.PAGE_UP || key.isChar('u') -> {
+                scrollOffset = (scrollOffset - 10).coerceAtLeast(0)
+                true
+            }
+            key.code() == KeyCode.PAGE_DOWN || key.isChar('d') -> {
+                scrollOffset += 10
+                true
+            }
+            key.code() == KeyCode.HOME || key.isChar('g') -> {
+                scrollOffset = 0
+                true
+            }
+            key.code() == KeyCode.END || key.isChar('G') -> {
+                scrollOffset = Int.MAX_VALUE / 2
                 true
             }
             else -> false

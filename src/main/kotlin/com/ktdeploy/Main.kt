@@ -1,5 +1,6 @@
 package com.ktdeploy
 
+import com.ktdeploy.cli.StackPreset
 import com.ktdeploy.deploy.CiRunner
 import com.ktdeploy.deploy.OpsRunner
 import com.ktdeploy.infra.DigitalOceanClient
@@ -8,6 +9,7 @@ import com.ktdeploy.model.DeployConfig
 import com.ktdeploy.model.DeployProfileStore
 import com.ktdeploy.ssh.SshExecutor
 import com.ktdeploy.tui.DeployApp
+import com.ktdeploy.tui.InitWizardApp
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Paths
 import kotlin.system.exitProcess
@@ -18,7 +20,9 @@ fun main(args: Array<String>) {
     var ciMode = false
     var profileName: String? = null
     var configPathArg: String? = null
+    var initRequested = false
     var initNameArg: String? = null
+    var stackArg: String? = null
     var doTokenArg: String? = null
     var logTail = 100
     var logFollow = false
@@ -46,10 +50,18 @@ fun main(args: Array<String>) {
                     ?: error("Informe o token da DigitalOcean após --do-token")
                 i++
             }
-            "--init" -> {
-                initNameArg = args.getOrNull(i + 1)
-                    ?: error("Informe o nome do arquivo após --init (ex.: --init keshier-prod)")
+            "--stack" -> {
+                stackArg = args.getOrNull(i + 1)
+                    ?: error("Informe a stack após --stack (spring, laravel, django, node ou generic)")
                 i++
+            }
+            "--init" -> {
+                initRequested = true
+                val next = args.getOrNull(i + 1)
+                if (next != null && !next.startsWith("-")) {
+                    initNameArg = next
+                    i++
+                }
             }
             "--config", "-c" -> {
                 configPathArg = args.getOrNull(i + 1)
@@ -64,7 +76,7 @@ fun main(args: Array<String>) {
             "--list-profiles" -> {
                 val profiles = DeployProfileStore().listProfiles()
                 if (profiles.isEmpty()) {
-                    println("Nenhum perfil salvo em ~/.kt-deploy/profiles/")
+                    println("Nenhum perfil salvo em ~/.konvey/profiles/")
                 } else {
                     profiles.forEach { println(it) }
                 }
@@ -85,13 +97,32 @@ fun main(args: Array<String>) {
 
     val store = DeployProfileStore()
 
-    if (initNameArg != null) {
+    if (initRequested) {
         try {
-            val created = store.initExampleFile(SshExecutor.expandHome(initNameArg))
-            println("Arquivo de exemplo criado em: $created")
-            println("Edite os campos e execute: kt-deploy -c $created")
+            val created = if (ciMode) {
+                val targetName = initNameArg ?: error("Informe o nome do arquivo após --init em modo --yes")
+                val preset = stackArg?.let { StackPreset.fromName(it) }
+                store.initExampleFile(SshExecutor.expandHome(targetName), stack = preset)
+            } else {
+                val config = InitWizardApp(defaultName = initNameArg).run()
+                if (config == null) {
+                    println("Assistente --init cancelado.")
+                    return
+                }
+                val targetName = initNameArg ?: config.appName
+                val expanded = SshExecutor.expandHome(targetName)
+                val withExt = if (expanded.endsWith(".json")) expanded else "$expanded.json"
+                val targetPath = Paths.get(withExt).toAbsolutePath().normalize()
+                if (java.nio.file.Files.exists(targetPath)) {
+                    error("Arquivo já existe: $targetPath")
+                }
+                store.saveToFile(config, targetPath)
+            }
+            println()
+            println("✓ Arquivo criado em: $created")
+            println("  Execute: konvey -c $created")
         } catch (ex: Exception) {
-            System.err.println("Erro ao criar arquivo de exemplo: ${ex.message}")
+            System.err.println("Erro ao criar arquivo de configuração: ${ex.message}")
             exitProcess(1)
         }
         return
@@ -146,27 +177,27 @@ fun main(args: Array<String>) {
 private fun printUsage() {
     println(
         """
-        kt-deploy — TUI estilo Ratatui em Kotlin para deploy Docker em Droplets DigitalOcean
+        Konvey — TUI/CLI nativa para deploy Docker via SSH (multi-stack: Spring, Laravel, Django, Node, Go)
 
         Uso:
-          kt-deploy [subcomando] [opções]
+          konvey [subcomando] [opções]
 
         Subcomandos:
           status                  Mostra status do contêiner, CPU/RAM e healthcheck local/público
           logs [--tail N] [-f]    Exibe logs do contêiner remoto via SSH
           rollback                Restaura a imagem anterior (<app>:previous) e valida healthcheck
-          prune [--all]           Limpa imagens órfãs no Droplet (--all limpa também cache de build)
+          prune [--all]           Limpa imagens órfãs no servidor (--all limpa também cache de build)
           sync-nginx              Envia conf do Nginx para o proxy, testa (nginx -t) e recarrega com backup
           do-sync                 Valida Private IP, cria VPC Peering e Trusted Sources via API DigitalOcean
 
         Opções:
-          --init <nome>           Cria um arquivo JSON de exemplo (ex.: --init keshier-prod -> keshier-prod.json)
-          -c, --config <arquivo>  Usa um arquivo JSON específico de configuração (ex.: ./deploy.prod.json)
-          -p, --profile <nome>    Atalho para carregar ~/.kt-deploy/profiles/<nome>.json
+          --init [nome]           Assistente TUI para gerar JSON (use -y [--stack laravel|django|spring|node] para modo rápido)
+          -c, --config <arquivo>  Usa um arquivo JSON específico de configuração (ex.: ./app.json)
+          -p, --profile <nome>    Atalho para carregar ~/.konvey/profiles/<nome>.json
           --ci, --yes, -y         Executa preflight + deploy sem TUI (modo CI/CD)
-          --dry-run               Simula os comandos SSH/SCP sem alterar o servidor remoto
+          --dry-run               Simula os comandos SSH sem alterar o servidor remoto
           --do-token <token>      Token da API DigitalOcean (padrão: env DIGITALOCEAN_TOKEN)
-          --list-profiles         Lista os perfis salvos em ~/.kt-deploy/profiles/
+          --list-profiles         Lista os perfis salvos em ~/.konvey/profiles/
           -h, --help              Exibe esta ajuda
         """.trimIndent(),
     )
