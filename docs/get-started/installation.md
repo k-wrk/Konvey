@@ -12,22 +12,33 @@ Konvey compiles into a **single standalone native binary** using **GraalVM Nativ
 
 ---
 
-## Install via Homebrew (Recommended)
+## Quick Install (Recommended — macOS & Linux)
 
 ```bash
-brew tap k-wrk/tap
-brew install konvey
+curl -fsSL https://raw.githubusercontent.com/k-wrk/Konvey/main/install.sh | sh
 ```
+
+The installer detects your OS and architecture (`darwin-arm64`, `linux-x64`, `linux-arm64`), verifies the **SHA-256 checksum** from GitHub Releases, and installs `konvey` to `~/.local/bin/konvey` (override with `KONVEY_INSTALL_DIR`).
 
 To upgrade later:
 
 ```bash
-brew update && brew upgrade konvey
+konvey upgrade
+# or check without installing:
+konvey upgrade --check
+```
+
+Enable shell autocomplete (Zsh or Bash):
+
+```bash
+source <(konvey completion zsh)
+# or: source <(konvey completion bash)
 ```
 
 Verify the installation:
 
 ```bash
+konvey --version
 konvey --help
 ```
 

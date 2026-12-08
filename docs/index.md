@@ -18,7 +18,7 @@ Konvey is a fast, native TUI &amp; CLI that ships <strong>Laravel</strong>, <str
 
 <div class="konvey-install-box" markdown>
 ```bash
-brew tap k-wrk/tap && brew install konvey
+curl -fsSL https://raw.githubusercontent.com/k-wrk/Konvey/main/install.sh | sh
 ```
 </div>
 
@@ -42,12 +42,12 @@ brew tap k-wrk/tap && brew install konvey
 ```text
   konvey   [LIVE SSH]   App: my-laravel  │  Server: 146.190.1.10
 
-  ✓ 1. Configuration      ✓ Prepare server (Docker & 2GB Swap)
-  ✓ 2. Preflight          ✓ Sync Git branch main
+  ✓ 1. Configuration      ✓ Acquire lock (.konvey.lock) & prepare server
+  ✓ 2. Preflight          ✓ Sync source (local-archive / git / registry)
   ✓ 3. Review             ✓ Stream .env (600) & secrets (444) via SSH stdin
-  ▸ 4. Execution          ✓ docker compose up -d --build (app + db + redis + queue)
-  ○ 5. Summary            ✓ Post-deploy: php artisan migrate --force
-                          ✓ Healthcheck HTTP 200 on /up (4s)
+  ▸ 4. Execution          ✓ Build & tag :20261207-213000 → preDeployCmd (migrate)
+  ○ 5. Summary            ✓ docker compose up -d --no-build (app + queue + scheduler)
+                          ✓ Healthcheck UP (4s) → Audit log & unlock
 
   ██████████████████████████████████████████████  100% — Deploy complete!
 ```

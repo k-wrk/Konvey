@@ -91,8 +91,10 @@ Konvey guides you through 5 stages:
 1. **Configuration** — review fields, edit `env`/`secrets` (`e`), save (`s`), advance (`n`).
 2. **Preflight** — verifies SSH, Docker/Compose, RAM/Swap, host port, VPC bind IP, and external DB TCP connectivity (when using `mode: "managed"`).
 3. **Review** — inspect generated `docker-compose.prod.yml`, masked `.env`, and Nginx snippet.
-4. **Execution** — installs Docker/swap if needed, syncs Git (or pulls image), uploads files via SSH `stdin` (`umask 077`), tags `:previous`, runs `docker compose up -d --build`, executes `deploy.postDeployCmd`, and polls your healthcheck endpoint (auto-rolling back on failure).
-5. **Summary** — displays local/public health URLs and the ready-to-use Nginx reverse proxy config.
+4. **Execution** — acquires a remote deploy lock, prepares the host (non-root aware), syncs source (`git`, `local-archive`, or prebuilt image), uploads files via SSH `stdin` (`umask 077`), tags `:previous` and `:<releaseId>`, runs `deploy.preDeployCmd` before swapping containers, starts Compose (or Blue/Green slots), runs `deploy.postDeployCmd`, polls your HTTP or Docker healthcheck (auto-rolling back on failure), prunes old tags, writes `.konvey-audit.log`, and releases the lock.
+5. **Summary** — displays step timings, local/public health URLs, and the ready-to-use Nginx reverse proxy config.
+
+![Konvey End-to-End Deploy Lifecycle](../assets/diagrams/deploy-flow.svg){ .konvey-diagram }
 
 ---
 
@@ -101,6 +103,11 @@ Konvey guides you through 5 stages:
 ```bash
 konvey status -c ./my-app.json
 konvey logs -c ./my-app.json --tail 100 -f
-konvey rollback -c ./my-app.json
+konvey releases -c ./my-app.json
+konvey rollback -c ./my-app.json --to <release-tag>
+konvey exec -c ./my-app.json -- php artisan migrate:status
+konvey shell -c ./my-app.json
+konvey lock status -c ./my-app.json
+konvey audit -c ./my-app.json
 konvey prune -c ./my-app.json --all
 ```

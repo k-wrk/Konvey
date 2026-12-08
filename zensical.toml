@@ -10,6 +10,7 @@ edit_uri = "edit/main/docs/"
 docs_dir = "docs"
 site_dir = "site"
 extra_css = ["stylesheets/extra.css"]
+extra_javascript = ["javascripts/diagram-lightbox.js"]
 
 nav = [
   { "Get Started" = [
@@ -18,6 +19,7 @@ nav = [
     { "Quickstart" = "get-started/quickstart.md" },
     { "Interactive Wizard (--init)" = "get-started/wizard.md" },
   ] },
+  { "How It Works" = "get-started/how-it-works.md" },
   { "Configuration" = [
     { "JSON Schema Reference" = "configuration/schema.md" },
     { "Databases, Redis & Workers" = "configuration/databases-services.md" },

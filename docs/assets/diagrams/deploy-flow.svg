@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 630" width="1160" height="630" role="img" aria-label="Konvey End-to-End Deploy Lifecycle">
+  <defs>
+    <style>
+      .bg { fill: #0b0e14; }
+      .panel { fill: #111622; stroke: #1f293d; stroke-width: 1.5; }
+      .panel-accent { fill: #111622; stroke: #06b6d4; stroke-width: 1.5; }
+      .box { fill: #161d2d; stroke: #27344d; stroke-width: 1.25; }
+      .box-cyan { fill: #0f2230; stroke: #06b6d4; stroke-width: 1.5; }
+      .box-amber { fill: #261e12; stroke: #f59e0b; stroke-width: 1.5; }
+      .box-green { fill: #10261b; stroke: #22c55e; stroke-width: 1.5; }
+      .box-red { fill: #291419; stroke: #ef4444; stroke-width: 1.5; }
+      .box-purple { fill: #201630; stroke: #a855f7; stroke-width: 1.4; }
+      .title { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 17px; font-weight: 700; fill: #f1f5f9; }
+      .subtitle { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 12px; font-weight: 500; fill: #9fb0cc; }
+      .sec-label { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #22d3ee; text-transform: uppercase; }
+      .box-title { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; font-weight: 700; fill: #f1f5f9; }
+      .box-sub { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #9fb0cc; }
+      .box-sub-amber { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #fcd34d; }
+      .box-sub-red { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #fca5a5; }
+      .box-sub-green { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #86efac; }
+      .badge { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; font-weight: 700; fill: #0b0e14; }
+      .arrow { stroke: #38bdf8; stroke-width: 2; fill: none; }
+      .arrow-green { stroke: #22c55e; stroke-width: 2; fill: none; }
+      .arrow-red { stroke: #ef4444; stroke-width: 1.75; stroke-dasharray: 5 4; fill: none; }
+    </style>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0" y="0" width="1160" height="630" rx="16" class="bg"/>
+  <rect x="1" y="1" width="1158" height="628" rx="15" fill="none" stroke="#1f293d" stroke-width="1.5"/>
+
+  <!-- Header (no version number) -->
+  <text x="28" y="36" class="title">Konvey — End-to-End Deploy Lifecycle</text>
+  <text x="28" y="55" class="subtitle">Agentless SSH orchestration • Zero Git credentials required on server • Safe pre-deploy migrations &amp; automatic rollbacks</text>
+
+  <!-- Left Panel: Local / CI Machine -->
+  <rect x="24" y="76" width="246" height="528" rx="12" class="panel-accent"/>
+  <text x="42" y="102" class="sec-label">Local / CI Machine</text>
+
+  <rect x="40" y="118" width="214" height="72" rx="9" class="box-cyan"/>
+  <text x="54" y="142" class="box-title">konvey (Native Binary)</text>
+  <text x="54" y="160" class="box-sub">TUI or --ci / --dry-run</text>
+  <text x="54" y="176" class="box-sub">Zero runtime dependencies</text>
+
+  <rect x="40" y="208" width="214" height="96" rx="9" class="box-purple"/>
+  <text x="54" y="232" class="box-title">Config &amp; SecretResolver</text>
+  <text x="54" y="250" class="box-sub">app.json + envFile merge</text>
+  <text x="54" y="266" class="box-sub">env:VAR &amp; cmd:op read</text>
+  <text x="54" y="282" class="box-sub">Resolved in memory only</text>
+
+  <rect x="40" y="322" width="214" height="92" rx="9" class="box"/>
+  <text x="54" y="346" class="box-title">Optional Local Archive</text>
+  <text x="54" y="364" class="box-sub">strategy: local-archive</text>
+  <text x="54" y="380" class="box-sub">git archive ref:subDir</text>
+  <text x="54" y="396" class="box-sub">Streamed via SSH stdin</text>
+
+  <rect x="40" y="432" width="214" height="154" rx="9" class="box"/>
+  <text x="54" y="456" class="box-title">Day-2 CLI Commands</text>
+  <text x="54" y="476" class="box-sub">konvey status / logs</text>
+  <text x="54" y="494" class="box-sub">konvey releases</text>
+  <text x="54" y="512" class="box-sub">konvey rollback --to &lt;id&gt;</text>
+  <text x="54" y="530" class="box-sub">konvey exec / shell</text>
+  <text x="54" y="548" class="box-sub">konvey lock / audit</text>
+  <text x="54" y="566" class="box-sub">konvey prune [--all]</text>
+
+  <!-- SSH Bridge Arrow -->
+  <path d="M 270 236 L 324 236" class="arrow" marker-end="url(#arr-cyan)"/>
+  <rect x="276" y="206" width="42" height="20" rx="4" fill="#06b6d4"/>
+  <text x="297" y="220" text-anchor="middle" class="badge">SSH</text>
+
+  <!-- Right Panel: Remote Server(s) -->
+  <rect x="328" y="76" width="808" height="528" rx="12" class="panel"/>
+  <text x="348" y="102" class="sec-label">Remote Server(s) — Docker Host (No Konvey Daemon)</text>
+
+  <!-- Top Strip: Preflight (2 lines, plenty of margin) -> Lock -->
+  <rect x="348" y="118" width="454" height="68" rx="9" class="box"/>
+  <text x="364" y="140" class="box-title">0. Preflight Checks</text>
+  <text x="364" y="158" class="box-sub">SSH • Docker socket (non-root) • remoteDir write</text>
+  <text x="364" y="174" class="box-sub">RAM &amp; Swap • Host port • VPC bind IP • Managed DB TCP</text>
+
+  <path d="M 802 152 L 832 152" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <rect x="836" y="118" width="280" height="68" rx="9" class="box-cyan"/>
+  <text x="852" y="140" class="box-title">Acquire Lock (.konvey.lock)</text>
+  <text x="852" y="158" class="box-sub">Atomic mkdir + actor info</text>
+  <text x="852" y="174" class="box-sub">Fail fast or --lock-wait</text>
+
+  <!-- Connector down to Row 1 -->
+  <path d="M 976 186 L 976 204 L 438 204 L 438 218" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <!-- Row 1: Steps 1 -> 2 -> 3 -> 4 (each 180px wide, 16px gaps) -->
+  <rect x="348" y="222" width="180" height="86" rx="9" class="box"/>
+  <text x="362" y="244" class="box-title">1. Prepare</text>
+  <text x="362" y="263" class="box-sub">Non-root aware</text>
+  <text x="362" y="279" class="box-sub">Docker &amp; Swap (root)</text>
+  <text x="362" y="295" class="box-sub">secrets/ chmod 700</text>
+
+  <path d="M 528 265 L 544 265" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <rect x="548" y="222" width="180" height="86" rx="9" class="box"/>
+  <text x="562" y="244" class="box-title">2. Source Sync</text>
+  <text x="562" y="263" class="box-sub">local-archive (tar)</text>
+  <text x="562" y="279" class="box-sub">git (depth / sparse)</text>
+  <text x="562" y="295" class="box-sub">or skip (registry)</text>
+
+  <path d="M 728 265 L 744 265" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <rect x="748" y="222" width="176" height="86" rx="9" class="box-purple"/>
+  <text x="762" y="244" class="box-title">3. Upload Files</text>
+  <text x="762" y="263" class="box-sub">compose (or custom)</text>
+  <text x="762" y="279" class="box-sub">.env 600 (via stdin)</text>
+  <text x="762" y="295" class="box-sub">secrets/ 444 (umask)</text>
+
+  <path d="M 924 265 L 940 265" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <rect x="944" y="222" width="172" height="86" rx="9" class="box-cyan"/>
+  <text x="958" y="244" class="box-title">4. Build / Pull</text>
+  <text x="958" y="263" class="box-sub">Tag :previous</text>
+  <text x="958" y="279" class="box-sub">build [--pull] / pull</text>
+  <text x="958" y="295" class="box-sub">Tag :&lt;releaseId&gt;</text>
+
+  <!-- Connector from Step 4 down to Row 2 (Step 5) -->
+  <path d="M 1030 308 L 1030 330 L 438 330 L 438 344" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <!-- Row 2: Steps 5 -> 6 -> 7 -> 8 -->
+  <rect x="348" y="348" width="180" height="92" rx="9" class="box-amber"/>
+  <text x="362" y="370" class="box-title">5. preDeployCmd</text>
+  <text x="362" y="389" class="box-sub-amber">compose run --rm</text>
+  <text x="362" y="405" class="box-sub-amber">Migrations BEFORE up</text>
+  <text x="362" y="421" class="box-sub-amber">Primary host only</text>
+
+  <path d="M 528 394 L 544 394" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <rect x="548" y="348" width="180" height="92" rx="9" class="box-cyan"/>
+  <text x="562" y="370" class="box-title">6. Swap Containers</text>
+  <text x="562" y="389" class="box-sub">up -d --no-build</text>
+  <text x="562" y="405" class="box-sub">or Blue/Green ZDT</text>
+  <text x="562" y="421" class="box-sub">+ postDeployCmd</text>
+
+  <path d="M 728 394 L 744 394" class="arrow" marker-end="url(#arr-cyan)"/>
+
+  <rect x="748" y="348" width="176" height="92" rx="9" class="box-green"/>
+  <text x="762" y="370" class="box-title">7. Healthcheck</text>
+  <text x="762" y="389" class="box-sub-green">HTTP (expect/Host/-L)</text>
+  <text x="762" y="405" class="box-sub-green">or Docker HEALTHCHECK</text>
+  <text x="762" y="421" class="box-sub-green">+ public URL probe</text>
+
+  <path d="M 924 394 L 940 394" class="arrow-green" marker-end="url(#arr-green)"/>
+
+  <rect x="944" y="348" width="172" height="92" rx="9" class="box-green"/>
+  <text x="958" y="370" class="box-title">8. Finalize</text>
+  <text x="958" y="389" class="box-sub-green">keepReleases tags</text>
+  <text x="958" y="405" class="box-sub-green">image / cache prune</text>
+  <text x="958" y="421" class="box-sub-green">Audit + Release Lock</text>
+
+  <!-- Failure / Safety Branches (Row 3) -->
+  <!-- Pre-deploy abort -->
+  <path d="M 438 440 L 438 486" class="arrow-red" marker-end="url(#arr-red)"/>
+  <text x="448" y="468" class="box-sub-red">on error</text>
+  <rect x="348" y="490" width="300" height="96" rx="9" class="box-red"/>
+  <text x="364" y="512" class="box-title">Safe Abort (Zero Impact)</text>
+  <text x="364" y="531" class="box-sub-red">Restores :latest tag from :previous</text>
+  <text x="364" y="547" class="box-sub-red">Running containers are NEVER touched</text>
+  <text x="364" y="563" class="box-sub-red">Audit FAILED + Unlock (finally)</text>
+
+  <!-- Auto-Rollback on postDeployCmd / Healthcheck fail -->
+  <path d="M 836 440 L 836 486" class="arrow-red" marker-end="url(#arr-red)"/>
+  <path d="M 638 440 L 638 462 L 836 462" class="arrow-red"/>
+  <text x="846" y="468" class="box-sub-red">on failure</text>
+  <rect x="676" y="490" width="440" height="96" rx="9" class="box-red"/>
+  <text x="692" y="512" class="box-title">Automatic Rollback (autoRollback: true)</text>
+  <text x="692" y="531" class="box-sub-red">Re-tags :previous → :latest &amp; compose up -d --no-build</text>
+  <text x="692" y="547" class="box-sub-red">Blue/Green: removes failed slot; live slot stays up</text>
+  <text x="692" y="563" class="box-sub-red">Audit FAILED + Release Lock (finally)</text>
+</svg>

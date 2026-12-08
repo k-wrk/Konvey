@@ -11,7 +11,7 @@ Konvey generates a `db` service in `docker-compose.prod.yml` with:
 - Persistent named volume (`<app>_dbdata`)
 - Healthcheck (`pg_isready` for PostgreSQL, `mysqladmin ping` for MySQL)
 - `depends_on: db: condition: service_healthy` on your app and workers
-- No hardcoded passwords in YAML (interpolated from `.env` via `KT_DB_*`)
+- No hardcoded passwords in YAML (interpolated from `.env` via `KONVEY_DB_*`)
 
 ```json
 "database": {

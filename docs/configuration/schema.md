@@ -68,14 +68,19 @@ Konvey uses a clean, grouped JSON configuration file. Optional blocks (`services
 ### `source` *(required unless `registry.image` is set)*
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `repo` | string | `""` | Git repository URL cloned/pulled on the server. |
-| `branch` | string | `"main"` | Git branch to deploy. |
+| `repo` | string | `""` | Git repository URL cloned/pulled on the server (not required when `strategy: "local-archive"`). |
+| `branch` | string | `"main"` | Git branch or ref to deploy. |
+| `strategy` | string | `"git"` | `"git"` (clone/pull on server) or `"local-archive"` (runs `git archive` locally and streams over SSH — zero Git credentials on the server). |
+| `subDirectory` | string | `""` | Monorepo subdirectory to deploy (e.g., `"yeye"`). Works with both `"local-archive"` and `"git"` (sparse-checkout). |
+| `depth` | int | *(omitted)* | Optional shallow clone depth (e.g., `1`) for `strategy: "git"`. |
 
-### `server`
+### `server` & `servers`
+Use `server` for a single host, or `servers` (array of server objects) for rolling multi-server deploys. In multi-server mode, the **first server is the Primary** (`preDeployCmd` runs only once on the Primary).
+
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `host` | string | `""` | Droplet/VPS IP or hostname (`a-zA-Z0-9._:-`). |
-| `user` | string | `"root"` | SSH username. |
+| `user` | string | `"root"` | SSH username. Non-root users (e.g., `deploy` in the `docker` group) are supported; preflight validates Docker socket access and `remoteDir` write permissions. |
 | `port` | int | `22` | SSH port. |
 | `sshKey` | string | `"~/.ssh/id_ed25519"` | Local SSH private key path (leave empty to rely on `~/.ssh/config` / `ssh-agent`). |
 
@@ -84,10 +89,15 @@ Konvey uses a clean, grouped JSON configuration file. Optional blocks (`services
 | :--- | :--- | :--- | :--- |
 | `bindIp` | string | `"0.0.0.0"` | Host interface IP (`<bindIp>:<hostPort>:<port>`). Use your VPC Private IP when Nginx connects over a private network. |
 | `hostPort` | int | `8080` | Port exposed on the host. |
+| `greenHostPort` | int | `hostPort + 1` | Secondary port used when `deploy.zeroDowntime: "nginx-blue-green"`. |
 | `port` | int | `8080` | Port listening inside the container. |
 | `memory` | string | `"1024M"` | Docker Compose memory limit (e.g., `512M`, `1536M`). |
-| `healthcheck` | string | `"/health"` | HTTP endpoint polled by Konvey (any `2xx` succeeds). |
+| `healthcheck` | string | `"/health"` | HTTP endpoint polled by Konvey. |
 | `readiness` | string | *(optional)* | Container Docker healthcheck path if different from `healthcheck`. |
+| `healthcheckMode` | string | `"http"` | `"http"` (polls `curl`) or `"docker"` (waits for Dockerfile `HEALTHCHECK` status `healthy`). |
+| `healthcheckExpect` | int[] | *(2xx)* | Custom accepted HTTP status codes (e.g., `[200, 301]` for Caddy HTTP→HTTPS redirects). |
+| `healthcheckFollowRedirects` | boolean | `false` | Follow HTTP redirects (`curl -L`) during HTTP healthcheck. |
+| `healthcheckHostHeader` | string | `""` | Send a custom `Host` header during HTTP healthcheck. |
 
 ### `database` *(optional)*
 | Field | Type | Default | Description |
@@ -106,17 +116,19 @@ Konvey uses a clean, grouped JSON configuration file. Optional blocks (`services
 | `services.redis` | boolean | Adds a `redis` container with healthcheck and injects `REDIS_HOST`, `REDIS_PORT`, and `REDIS_URL`. |
 | `services.redisImage` | string | Custom Redis image (default: `redis:7-alpine`). |
 | `workers` | map | Map of `<workerName>: "<shell command>"`. Each entry creates a sidecar container `<app>-<workerName>` sharing the app image, `.env`, secrets, and `depends_on`. |
+| `aliases` | map | Optional CLI shortcuts (e.g., `"artisan": "php artisan"`) executed inside the running container via `konvey <alias> [args...]`. |
 
-### `env` & `secrets`
+### `envFile`, `env` & `secrets`
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `env` | map | Key-value environment variables written to `.env` (`chmod 600`). Values support `env:` and `cmd:`. |
-| `secrets` | map | File secrets uploaded to `./secrets/<key>` (`chmod 444` inside `secrets/` `700`), mounted read-only at `/run/secrets/<key>`, and exposed in `.env` as `file:/run/secrets/<key>`. |
+| `envFile` | string | Optional local `.env` file path (relative to config JSON or absolute) loaded and merged with `env` (JSON `env` keys take precedence; both resolve `env:`/`cmd:`). |
+| `env` | map | Key-value environment variables written to `.env` (`chmod 600`). Values support `env:` and `cmd:`. Set `deploy.manageEnv: false` to preserve an existing remote `.env`. |
+| `secrets` | map | File secrets uploaded to `./secrets/<key>` (`chmod 444` inside `secrets/` `700`). In generated Compose files they are mounted at `/run/secrets/<key>`. When using a custom `deploy.composeFile`, you can bind-mount `./secrets/<key>` to any container path you need (e.g., Vector credentials). |
 
 ### `deploy`, `registry`, `proxy`, `digitalOcean` *(optional)*
 | Section | Fields |
 | :--- | :--- |
-| `deploy` | `autoRollback` (`true`), `pruneImages` (`true`), `postDeployCmd` (shell command executed inside app container after `up`), `composeFile` (use a custom Compose file from your repo). |
+| `deploy` | `autoRollback` (`true`), `pruneImages` (`true` — runs `docker image prune -f` and **never** removes build cache), `pruneBuildCache` (`"never"`, `"always"`, or `{"diskAbove": 80, "keep": "15GB"}`), `keepReleases` (`5` — keeps the last N tagged Docker images for `konvey rollback --to <tag>`), `pullBaseImages` (`false`), `serviceName` (Compose service name when using a custom `composeFile`, defaults to `app.name`), `preDeployCmd` (runs via `docker compose run --rm --no-deps` **after** build and **before** `up` — aborts without touching running containers on failure), `postDeployCmd` (runs via `docker compose exec` after `up`), `composeFile`, `manageEnv` (`true`), `zeroDowntime` (`"none"` or `"nginx-blue-green"`), `traceEvents` (`false`). |
 | `registry` | `image`, `server`, `user`, `password` (`env:`/`cmd:`) — skips Git clone/build and pulls a prebuilt image. |
 | `proxy` | `host`, `user`, `port`, `sshKey`, `sitesAvailableDir`, `sitesEnabledDir`, `sslCert`, `sslKey` — used by `konvey sync-nginx`. |
 | `digitalOcean` | `databaseClusterId` — used by `konvey do-sync` to manage VPC peering and Trusted Sources. |

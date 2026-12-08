@@ -10,3 +10,4 @@ build/
 # Documentation build (Zensical)
 site/
 .cache/
+curl_test.sh

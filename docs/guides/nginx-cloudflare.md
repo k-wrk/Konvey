@@ -30,7 +30,7 @@ konvey sync-nginx -c ./my-app.json
 ```
 
 What `sync-nginx` does:
-1. Backs up any existing `/etc/nginx/sites-available/<app>.conf` to `.ktdeploy.bak`.
+1. Backs up any existing `/etc/nginx/sites-available/<app>.conf` to `.konvey.bak`.
 2. Uploads the generated Nginx upstream + HTTPS server block (`X-Forwarded-Proto https`, HTTP/1.1 keepalive).
 3. Creates the symlink in `sites-enabled/`.
 4. Runs `nginx -t`. If validation fails, automatically restores the previous config.

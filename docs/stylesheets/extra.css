@@ -218,3 +218,121 @@
 .md-typeset pre > code {
   border-radius: 0.6rem;
 }
+
+.konvey-diagram {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.5rem auto;
+  border-radius: 0.9rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  cursor: zoom-in;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, outline-color 0.2s ease;
+  outline: 2px solid transparent;
+}
+
+.konvey-diagram:hover,
+.konvey-diagram:focus-visible {
+  transform: translateY(-1px);
+  outline-color: #06b6d4;
+  box-shadow: 0 22px 52px rgba(6, 182, 212, 0.22);
+}
+
+/* Native <dialog> Lightbox */
+dialog.konvey-lightbox {
+  width: min(96vw, 1520px);
+  max-width: 96vw;
+  max-height: 94vh;
+  padding: 0;
+  border: 1px solid #1f293d;
+  border-radius: 1rem;
+  background: #0b0e14;
+  color: #f1f5f9;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+}
+
+dialog.konvey-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.konvey-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.konvey-lightbox::backdrop {
+  background: rgba(5, 7, 11, 0.84);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.konvey-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.1rem;
+  background: #111622;
+  border-bottom: 1px solid #1f293d;
+  flex-shrink: 0;
+}
+
+.konvey-lightbox__title {
+  margin: 0 !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  color: #e6edf7 !important;
+  line-height: 1.3 !important;
+}
+
+.konvey-lightbox__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.konvey-lightbox__form {
+  margin: 0;
+}
+
+.konvey-lightbox__btn {
+  appearance: none;
+  border: 1px solid #27344d;
+  background: #161d2d;
+  color: #e6edf7;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.konvey-lightbox__btn:hover,
+.konvey-lightbox__btn:focus-visible {
+  border-color: #22d3ee;
+  background: #1c263b;
+}
+
+.konvey-lightbox__btn--close {
+  border-color: rgba(34, 211, 238, 0.35);
+  color: #22d3ee;
+}
+
+.konvey-lightbox__stage {
+  overflow: auto;
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex: 1 1 auto;
+}
+
+.konvey-lightbox__img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 0.6rem;
+}

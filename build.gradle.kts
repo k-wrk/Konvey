@@ -8,7 +8,7 @@ plugins {
     application
 }
 
-group = "com.ktdeploy"
+group = "konvey"
 version = "1.0.0"
 
 java {
@@ -36,7 +36,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("com.ktdeploy.MainKt")
+    mainClass.set("konvey.MainKt")
 }
 
 graalvmNative {
@@ -47,7 +47,7 @@ graalvmNative {
     binaries {
         named("main") {
             imageName.set("konvey")
-            mainClass.set("com.ktdeploy.MainKt")
+            mainClass.set("konvey.MainKt")
             javaLauncher.set(
                 javaToolchains.launcherFor {
                     languageVersion.set(JavaLanguageVersion.of(25))

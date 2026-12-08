@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540" role="img" aria-label="Konvey Multi-Server Rolling Deploy and Nginx Blue/Green Zero-Downtime">
+  <defs>
+    <style>
+      .bg { fill: #0b0e14; }
+      .panel { fill: #111622; stroke: #1f293d; stroke-width: 1.5; }
+      .box { fill: #161d2d; stroke: #27344d; stroke-width: 1.25; }
+      .box-cyan { fill: #0f2230; stroke: #06b6d4; stroke-width: 1.5; }
+      .box-amber { fill: #261e12; stroke: #f59e0b; stroke-width: 1.5; }
+      .box-green { fill: #10261b; stroke: #22c55e; stroke-width: 1.5; }
+      .box-blue { fill: #112038; stroke: #3b82f6; stroke-width: 1.5; }
+      .box-red { fill: #291419; stroke: #ef4444; stroke-width: 1.5; }
+      .title { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 17px; font-weight: 700; fill: #f1f5f9; }
+      .subtitle { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 12px; font-weight: 500; fill: #9fb0cc; }
+      .sec-label { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #22d3ee; text-transform: uppercase; }
+      .box-title { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; font-weight: 700; fill: #f1f5f9; }
+      .box-sub { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #9fb0cc; }
+      .box-sub-amber { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #fcd34d; }
+      .box-sub-green { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #86efac; }
+      .box-sub-blue { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #93c5fd; }
+      .box-sub-red { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10px; fill: #fca5a5; }
+      .arrow { stroke: #38bdf8; stroke-width: 2; fill: none; }
+      .arrow-green { stroke: #22c55e; stroke-width: 2; fill: none; }
+      .arrow-blue { stroke: #3b82f6; stroke-width: 2; fill: none; }
+      .arrow-red { stroke: #ef4444; stroke-width: 1.75; stroke-dasharray: 5 4; fill: none; }
+    </style>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0" y="0" width="1160" height="540" rx="16" class="bg"/>
+  <rect x="1" y="1" width="1158" height="538" rx="15" fill="none" stroke="#1f293d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="36" class="title">Multi-Server Rolling Deploy &amp; Nginx Blue/Green Zero-Downtime</text>
+  <text x="28" y="55" class="subtitle">Primary-host convention for one-time migrations • Slot-based traffic switching with instant rollback</text>
+
+  <!-- LEFT PANEL: Multi-Server Rolling Deploy -->
+  <rect x="24" y="76" width="542" height="440" rx="12" class="panel"/>
+  <text x="44" y="102" class="sec-label">Multi-Server Rolling Deploy (servers: [...])</text>
+
+  <!-- Preflight All -->
+  <rect x="44" y="118" width="502" height="62" rx="9" class="box-cyan"/>
+  <text x="60" y="140" class="box-title">Preflight All Hosts</text>
+  <text x="60" y="158" class="box-sub">Validates SSH, Docker, remoteDir &amp; ports on every host</text>
+  <text x="60" y="172" class="box-sub">before any deployment begins</text>
+
+  <path d="M 295 180 L 295 204" class="arrow" marker-end="url(#arr-c)"/>
+
+  <!-- Primary Host -->
+  <rect x="44" y="208" width="502" height="96" rx="9" class="box-amber"/>
+  <text x="60" y="230" class="box-title">1. Primary Host — 10.0.0.1 (First in servers[])</text>
+  <text x="60" y="250" class="box-sub">Lock → Sync → Upload → Build/Pull → Tag :&lt;releaseId&gt;</text>
+  <text x="60" y="268" class="box-sub-amber">★ Runs preDeployCmd ONCE (e.g. artisan migrate --force)</text>
+  <text x="60" y="286" class="box-sub">Compose Up → Healthcheck → Audit + Unlock</text>
+
+  <!-- Rolling OK arrow -->
+  <path d="M 185 304 L 185 338" class="arrow-green" marker-end="url(#arr-g)"/>
+  <text x="195" y="326" class="box-sub-green">healthy → roll next</text>
+
+  <!-- Failure abort arrow -->
+  <path d="M 435 304 L 435 338" class="arrow-red" marker-end="url(#arr-r)"/>
+  <text x="445" y="326" class="box-sub-red">fails → abort</text>
+
+  <!-- Secondary Host -->
+  <rect x="44" y="342" width="290" height="92" rx="9" class="box"/>
+  <text x="60" y="364" class="box-title">2. Secondary Host — 10.0.0.2</text>
+  <text x="60" y="383" class="box-sub">Lock → Sync → Build/Pull</text>
+  <text x="60" y="401" class="box-sub">Skips preDeployCmd automatically</text>
+  <text x="60" y="419" class="box-sub">Compose Up → Healthcheck → Unlock</text>
+
+  <!-- Abort Box -->
+  <rect x="350" y="342" width="196" height="92" rx="9" class="box-red"/>
+  <text x="366" y="366" class="box-title">Rolling Halt</text>
+  <text x="366" y="386" class="box-sub-red">Stops immediately.</text>
+  <text x="366" y="404" class="box-sub-red">Remaining servers</text>
+  <text x="366" y="420" class="box-sub-red">stay untouched.</text>
+
+  <!-- Footer tip -->
+  <text x="44" y="468" class="box-sub">Tip: Target a single server anytime with --host 10.0.0.2</text>
+  <text x="44" y="486" class="box-sub">Works across status, logs, releases, rollback, audit, exec &amp; lock.</text>
+
+  <!-- RIGHT PANEL: Nginx Blue/Green Zero-Downtime -->
+  <rect x="594" y="76" width="542" height="440" rx="12" class="panel"/>
+  <text x="614" y="102" class="sec-label">Zero-Downtime (zeroDowntime: "nginx-blue-green")</text>
+
+  <!-- Nginx Proxy (full width inside panel so text never overflows) -->
+  <rect x="614" y="118" width="502" height="62" rx="9" class="box-cyan"/>
+  <text x="630" y="140" class="box-title">Nginx Reverse Proxy (NginxProxyManager)</text>
+  <text x="630" y="160" class="box-sub">Switches upstream :8080 → :8081 via nginx -t &amp;&amp; reload</text>
+
+  <!-- Vertical clean Traffic Arrows from Nginx to Blue and Green -->
+  <path d="M 730 180 L 730 226" class="arrow-blue" marker-end="url(#arr-b)"/>
+  <text x="740" y="207" class="box-sub-blue">live traffic</text>
+
+  <path d="M 1000 180 L 1000 226" class="arrow-green" marker-end="url(#arr-g)"/>
+  <text x="896" y="207" class="box-sub-green">Step 3: switch</text>
+
+  <!-- Blue Slot -->
+  <rect x="614" y="232" width="238" height="104" rx="9" class="box-blue"/>
+  <text x="630" y="256" class="box-title">Blue Slot (Active)</text>
+  <text x="630" y="276" class="box-sub-blue">Container: app_blue</text>
+  <text x="630" y="294" class="box-sub-blue">Port: hostPort (8080)</text>
+  <text x="630" y="312" class="box-sub">Serves 100% live traffic</text>
+
+  <!-- Green Slot -->
+  <rect x="878" y="232" width="238" height="104" rx="9" class="box-green"/>
+  <text x="894" y="256" class="box-title">Green Slot (New Release)</text>
+  <text x="894" y="276" class="box-sub-green">Container: app_green</text>
+  <text x="894" y="294" class="box-sub-green">Port: greenHostPort (8081)</text>
+  <text x="894" y="312" class="box-sub-green">Step 1: Start • Step 2: Health</text>
+
+  <!-- Sequence box (502px wide, concise lines well within bounds) -->
+  <rect x="614" y="362" width="502" height="132" rx="9" class="box"/>
+  <text x="630" y="386" class="box-title">Zero-Downtime Sequence</text>
+  <text x="630" y="408" class="box-sub">1. Detect active slot (blue) → start new release on :8081</text>
+  <text x="630" y="428" class="box-sub-green">2. Poll healthcheck on :8081 (fail → drop green; blue lives)</text>
+  <text x="630" y="448" class="box-sub">3. Update Nginx upstream → :8081 (nginx -t &amp;&amp; reload)</text>
+  <text x="630" y="468" class="box-sub">4. Remove old app_blue container (0s dropped requests)</text>
+</svg>
