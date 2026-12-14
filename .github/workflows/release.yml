@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.os_label }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            os_label: darwin-arm64
+          - runner: ubuntu-latest
+            os_label: linux-x64
+          - runner: ubuntu-24.04-arm
+            os_label: linux-arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup GraalVM 25
+        uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm-community'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: 'gradle'
+
+      - name: Compile Native Image
+        run: ./gradlew nativeCompile --no-daemon
+
+      - name: Package Archive
+        run: |
+          mkdir -p dist
+          tar -czf "dist/konvey-${{ matrix.os_label }}.tar.gz" -C build/native/nativeCompile konvey
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: konvey-${{ matrix.os_label }}
+          path: dist/konvey-${{ matrix.os_label }}.tar.gz
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA-256 Checksums
+        working-directory: dist
+        run: sha256sum konvey-*.tar.gz > checksums.txt && cat checksums.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/konvey-*.tar.gz
+            dist/checksums.txt
+          generate_release_notes: true

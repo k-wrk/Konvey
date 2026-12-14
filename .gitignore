@@ -1,0 +1,13 @@
+.gradle/
+build/
+.idea/
+*.iml
+.DS_Store
+
+# Perfis de deploy (podem conter segredos)
+/*.json
+
+# Documentation build (Zensical)
+site/
+.cache/
+curl_test.sh

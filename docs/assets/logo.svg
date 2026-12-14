@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="knv-obs-top" x1="12" y1="20" x2="52" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="knv-obs-left" x1="6" y1="32" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="55%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="knv-obs-right" x1="32" y1="32" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <linearGradient id="knv-top-l" x1="12" y1="10" x2="34" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#cffafe"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+    <linearGradient id="knv-top-r" x1="32" y1="6" x2="53" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+    <linearGradient id="knv-left" x1="11" y1="18" x2="32" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="knv-right" x1="32" y1="18" x2="54" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0e7490"/>
+      <stop offset="100%" stop-color="#164e63"/>
+    </linearGradient>
+  </defs>
+
+  <polygon points="32.00,17.70 57.63,32.50 32.00,47.30 6.37,32.50" fill="url(#knv-obs-top)"/>
+  <polygon points="32.00,22.20 50.20,32.70 32.00,43.20 13.80,32.70" fill="#090d16" opacity="0.46"/>
+  <polygon points="6.37,32.50 32.00,47.30 32.00,58.30 6.37,43.50" fill="url(#knv-obs-left)"/>
+  <polygon points="6.37,32.50 32.00,47.30 6.37,43.50" fill="#cbd5e1" opacity="0.16"/>
+  <polygon points="32.00,47.30 57.63,32.50 57.63,43.50 32.00,58.30" fill="url(#knv-obs-right)"/>
+  <polygon points="32.00,47.30 57.63,32.50 32.00,58.30" fill="#334155" opacity="0.22"/>
+
+  <polygon points="32.00,5.60 32.00,30.40 10.52,18.00" fill="url(#knv-top-l)"/>
+  <polygon points="32.00,5.60 53.48,18.00 32.00,30.40" fill="url(#knv-top-r)"/>
+  <polygon points="32.00,5.60 22.80,17.40 32.00,22.40" fill="#ffffff" opacity="0.34"/>
+  <polygon points="10.52,18.00 32.00,30.40 32.00,39.90 10.52,27.50" fill="url(#knv-left)"/>
+  <polygon points="10.52,18.00 32.00,30.40 10.52,27.50" fill="#cffafe" opacity="0.22"/>
+  <polygon points="32.00,30.40 53.48,18.00 53.48,27.50 32.00,39.90" fill="url(#knv-right)"/>
+  <polygon points="32.00,30.40 53.48,18.00 32.00,39.90" fill="#22d3ee" opacity="0.18"/>
+</svg>
